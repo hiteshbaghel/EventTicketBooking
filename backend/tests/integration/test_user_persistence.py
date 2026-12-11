@@ -13,7 +13,7 @@ from app.domain.models import User
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+psycopg://postgres:devpassword@localhost:5432/event_booking",
+    "postgresql+psycopg://postgres:devpassword@localhost:5433/event_booking",
 )
 
 
