@@ -1,4 +1,3 @@
-import json
 import logging
 import time
 import uuid
@@ -7,12 +6,14 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import CorsSettings
+from app.core.logging import configure_logging, log_event
 
 request_logger = logging.getLogger("app.requests")
 
 
 def create_app(settings: CorsSettings | None = None) -> FastAPI:
     """Create and configure the FastAPI application."""
+    configure_logging()
     application = FastAPI(title="Event Ticket Booking API")
     cors_settings = settings or CorsSettings()
 
@@ -32,16 +33,13 @@ def create_app(settings: CorsSettings | None = None) -> FastAPI:
         response = await call_next(request)
         duration_ms = round((time.perf_counter() - start) * 1000, 2)
         response.headers["X-Request-ID"] = request_id
-        request_logger.info(
-            json.dumps(
-                {
-                    "request_id": request_id,
-                    "method": request.method,
-                    "path": request.url.path,
-                    "status": response.status_code,
-                    "duration_ms": duration_ms,
-                }
-            )
+        log_event(
+            request_logger,
+            request_id=request_id,
+            method=request.method,
+            path=request.url.path,
+            status=response.status_code,
+            duration_ms=duration_ms,
         )
         return response
 
