@@ -1,0 +1,3 @@
+Full, unedited AI sessions for this assessment.
+Names: 00-planning.txt, 01-foundation.txt, 02-auth.txt, ...
+Name the AI tool at the top of each manually copied file.

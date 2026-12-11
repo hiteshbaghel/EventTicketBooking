@@ -1,0 +1,32 @@
+name: Deploy
+on: workflow_dispatch
+permissions: {id-token: write, contents: read, packages: write}
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci && npm run build
+        working-directory: frontend
+        env: {VITE_API_URL: "https://api.events.hiteshbaghel.in"}
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: ap-south-1}
+      - run: aws s3 sync frontend/dist "s3://${{ vars.S3_BUCKET }}" --delete
+      - run: aws cloudfront create-invalidation --distribution-id "${{ vars.CF_DIST_ID }}" --paths "/*"
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: {registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}"}
+      - run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/api:latest"
+          docker build -t "$IMAGE" backend && docker push "$IMAGE"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: ap-south-1}
+      - run: |
+          aws ssm send-command --instance-ids "${{ vars.EC2_ID }}" \
+            --document-name AWS-RunShellScript \
+            --parameters 'commands=["cd /opt/app && docker compose pull && docker compose run --rm api alembic upgrade head && docker compose up -d"]'
