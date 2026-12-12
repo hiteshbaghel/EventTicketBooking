@@ -30,4 +30,25 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 			.andExpect(jsonPath("$.role").value("USER"));
 	}
 
+	@Test
+	void registerDuplicateEmailReturns409() throws Exception {
+		mockMvc.perform(post("/api/auth/register")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"name":"Bob","email":"bob@example.com","password":"password123"}
+					"""))
+			.andExpect(status().isCreated());
+
+		// Case-insensitive duplicate must be rejected with standard error payload.
+		mockMvc.perform(post("/api/auth/register")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"name":"Bob Two","email":"BOB@example.com","password":"password123"}
+					"""))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.status").value(409))
+			.andExpect(jsonPath("$.message").isNotEmpty())
+			.andExpect(jsonPath("$.requestId").isNotEmpty());
+	}
+
 }
