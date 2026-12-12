@@ -1,5 +1,7 @@
 # Execution plan
 
+# Write Proper Comments and Short Explanation
+
 | Module | Tests first (red) | Build (green) | Done when |
 | --- | --- | --- | --- |
 | M0 Setup | Context loads | Repo, apps, Docker Postgres, CI | CI green |

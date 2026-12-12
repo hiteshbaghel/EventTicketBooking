@@ -2,9 +2,14 @@ package com.hitesh.tickets;
 
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
+@TestPropertySource(properties = {
+	"app.jwt.secret=test-only-jwt-secret-key-at-least-32-bytes-long",
+	"app.jwt.expiration-ms=3600000"
+})
 public abstract class AbstractIntegrationTest {
 
 	@ServiceConnection
