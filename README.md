@@ -15,7 +15,21 @@ Full-stack TDD kata: register, log in, search events, book and cancel tickets, a
 8. [AI rules](CLAUDE.md)
 
 ## Local setup
-To be written in module M0.
+1. Copy `.env.example` to `.env` and fill in values (`DB_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+2. Start PostgreSQL with Docker:
+   ```bash
+   docker compose up -d
+   ```
+3. Run backend tests (uses Testcontainers PostgreSQL):
+   ```bash
+   cd backend
+   ./mvnw test
+   ```
+4. Start the backend API:
+   ```bash
+   cd backend
+   ./mvnw spring-boot:run
+   ```
 
 ## Screenshots
 To be added in M9.
