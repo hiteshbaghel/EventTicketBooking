@@ -20,7 +20,7 @@ case "$RAW_URL" in
     HOST_PORT="${HOST_AND_PATH%%/*}"
     PATH_AND_QUERY="${HOST_AND_PATH#*/}"
     case "$HOST_PORT" in
-      *.render.com*)
+      *.render.com*|*.rds.amazonaws.com*)
         case "$PATH_AND_QUERY" in
           *sslmode=*) ;;
           *\?*) PATH_AND_QUERY="${PATH_AND_QUERY}&sslmode=require" ;;

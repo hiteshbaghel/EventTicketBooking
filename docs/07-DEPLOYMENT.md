@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Frontend | Vercel | `VITE_API_BASE_URL`; rewrite all routes to index.html |
 | Backend | Render (Docker) | `backend/Dockerfile` (`rootDir: backend`), health check `/api/health`, `-XX:MaxRAMPercentage=75.0` |
-| Database | Render PostgreSQL | Use **Internal Database URL** on Render Web Service; **External Database URL** (`?sslmode=require`) from local tools |
+| Database | AWS RDS PostgreSQL | TLS (`?sslmode=require`), restricted security group, `Publicly accessible: Yes` if accessed from Render/outside VPC |
 
 ## Own domain
 - UI: `https://eventticketbooking.hiteshbaghel.in`
@@ -12,7 +12,9 @@
 
 ## Environment variables (Render Web Service)
 Set these in Render → Service → **Environment** (never commit real passwords or secrets to git):
-- `DATABASE_URL`: Render PostgreSQL **Internal Database URL** (`postgresql://<user>:<password>@<internal-host>/eventticketdb`) — `docker-entrypoint.sh` automatically converts it to JDBC `DB_URL`, `DB_USER`, and `DB_PASSWORD` (or set `DB_URL`, `DB_USER`, `DB_PASSWORD` directly).
+- `DB_URL`: `jdbc:postgresql://database-1.cojyue66q7wr.us-east-1.rds.amazonaws.com:5432/postgres?sslmode=require`
+- `DB_USER`: `postgres`
+- `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
 - `JWT_SECRET`: 32+ byte signing secret
 - `ALLOWED_ORIGINS`: `http://localhost:5173,https://eventticketbooking.hiteshbaghel.in`
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: initial admin credentials
