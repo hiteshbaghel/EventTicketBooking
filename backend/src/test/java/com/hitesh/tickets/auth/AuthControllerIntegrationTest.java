@@ -1,10 +1,12 @@
 package com.hitesh.tickets.auth;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.hitesh.tickets.AbstractIntegrationTest;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -79,6 +81,37 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 			.andExpect(jsonPath("$.status").value(401))
 			.andExpect(jsonPath("$.message").isNotEmpty())
 			.andExpect(jsonPath("$.requestId").isNotEmpty());
+	}
+
+	@Test
+	void protectedRouteRequiresValidJwtAndSeededAdminCanLogin() throws Exception {
+		mockMvc.perform(get("/api/auth/me"))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.status").value(401))
+			.andExpect(jsonPath("$.requestId").isNotEmpty());
+
+		mockMvc.perform(get("/api/auth/me")
+				.header("Authorization", "Bearer invalid.token.value"))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.status").value(401));
+
+		String loginBody = mockMvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"email":"admin@example.com","password":"admin-test-pass"}
+					"""))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.role").value("ADMIN"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		String token = JsonPath.read(loginBody, "$.token");
+		mockMvc.perform(get("/api/auth/me")
+				.header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.email").value("admin@example.com"))
+			.andExpect(jsonPath("$.role").value("ADMIN"));
 	}
 
 }
