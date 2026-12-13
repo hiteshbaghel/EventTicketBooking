@@ -2,16 +2,19 @@ package com.hitesh.tickets.auth;
 
 import com.hitesh.tickets.auth.dto.AuthResponse;
 import com.hitesh.tickets.auth.dto.LoginRequest;
+import com.hitesh.tickets.auth.dto.MeResponse;
 import com.hitesh.tickets.auth.dto.RegisterRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Exposes public authentication endpoints under /api/auth. */
+/** Exposes authentication endpoints under /api/auth. */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -30,6 +33,11 @@ public class AuthController {
 	@PostMapping("/login")
 	public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
 		return ResponseEntity.ok(authService.login(request));
+	}
+
+	@GetMapping("/me")
+	public ResponseEntity<MeResponse> me(@AuthenticationPrincipal AuthenticatedUser user) {
+		return ResponseEntity.ok(new MeResponse(user.id(), user.email(), user.role()));
 	}
 
 }

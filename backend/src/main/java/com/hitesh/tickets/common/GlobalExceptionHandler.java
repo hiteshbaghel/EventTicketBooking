@@ -1,8 +1,6 @@
 package com.hitesh.tickets.common;
 
-import java.util.UUID;
 import java.util.stream.Collectors;
-import org.slf4j.MDC;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,11 +43,7 @@ public class GlobalExceptionHandler {
 	}
 
 	private ResponseEntity<ApiError> error(HttpStatus status, String message) {
-		String requestId = MDC.get(RequestIdFilter.MDC_KEY);
-		if (requestId == null || requestId.isBlank()) {
-			requestId = UUID.randomUUID().toString();
-		}
-		return ResponseEntity.status(status).body(new ApiError(status.value(), message, requestId));
+		return ResponseEntity.status(status).body(new ApiError(status.value(), message, RequestIdFilter.currentOrGenerate()));
 	}
 
 }

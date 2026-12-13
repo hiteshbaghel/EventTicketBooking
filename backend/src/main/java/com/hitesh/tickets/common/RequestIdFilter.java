@@ -23,6 +23,12 @@ public class RequestIdFilter extends OncePerRequestFilter {
 	public static final String REQUEST_ID_HEADER = "X-Request-Id";
 	public static final String MDC_KEY = "requestId";
 
+	/** Returns the active MDC request ID or generates a fallback ID outside HTTP filter scope. */
+	public static String currentOrGenerate() {
+		String requestId = MDC.get(MDC_KEY);
+		return (requestId != null && !requestId.isBlank()) ? requestId : UUID.randomUUID().toString();
+	}
+
 	@Override
 	protected void doFilterInternal(
 			HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
