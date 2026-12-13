@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         sync: false
       - key: ALLOWED_ORIGINS
-        value: http://localhost:5173,https://eventticketbooking.hiteshbaghel.in
+        value: http://localhost:5173,https://event-ticket-booking-etb.vercel.app
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

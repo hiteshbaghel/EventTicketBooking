@@ -7,7 +7,7 @@
 | Database | AWS RDS PostgreSQL | TLS (`?sslmode=require`), restricted security group, `Publicly accessible: Yes` if accessed from Render/outside VPC |
 
 ## Own domain
-- UI: `https://eventticketbooking.hiteshbaghel.in`
+- UI: `https://event-ticket-booking-etb.vercel.app`
 - API: Render Web Service URL (or custom API domain)
 
 ## Environment variables (Render Web Service)
@@ -16,7 +16,7 @@ Set these in Render → Service → **Environment** (never commit real passwords
 - `DB_USER`: `postgres`
 - `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
 - `JWT_SECRET`: 32+ byte signing secret
-- `ALLOWED_ORIGINS`: `http://localhost:5173,https://eventticketbooking.hiteshbaghel.in`
+- `ALLOWED_ORIGINS`: `http://localhost:5173,https://event-ticket-booking-etb.vercel.app`
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: initial admin credentials
 
 ## CI/CD (GitHub Actions)
@@ -24,4 +24,4 @@ Set these in Render → Service → **Environment** (never commit real passwords
 - Frontend: on push, run tests and build; on main, deploy to Vercel.
 
 ## CORS
-Allow only `http://localhost:5173` and `https://eventticketbooking.hiteshbaghel.in`.
+Allow only `http://localhost:5173` and `https://event-ticket-booking-etb.vercel.app`.

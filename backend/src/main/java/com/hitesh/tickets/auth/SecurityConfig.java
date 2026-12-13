@@ -41,7 +41,7 @@ public class SecurityConfig {
 	public SecurityConfig(
 			JwtAuthenticationFilter jwtAuthenticationFilter,
 			ObjectMapper objectMapper,
-			@Value("${app.cors.allowed-origins:http://localhost:5173,https://eventticketbooking.hiteshbaghel.in}") String allowedOriginsCsv) {
+			@Value("${app.cors.allowed-origins:http://localhost:5173,https://event-ticket-booking-etb.vercel.app}") String allowedOriginsCsv) {
 		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
 		this.objectMapper = objectMapper;
 		this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
