@@ -12,7 +12,7 @@
 
 ## Environment variables (Render Web Service)
 Set these in Render → Service → **Environment** (never commit real passwords or secrets to git):
-- `DB_URL`: `jdbc:postgresql://database-1.cojyue66q7wr.us-east-1.rds.amazonaws.com:5432/postgres?sslmode=require`
+- `DB_URL`: `jdbc:postgresql://database-2.cojyue66q7wr.us-east-1.rds.amazonaws.com:5432/postgres?sslmode=require`
 - `DB_USER`: `postgres`
 - `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
 - `JWT_SECRET`: 32+ byte signing secret
