@@ -1,5 +1,6 @@
 package com.hitesh.tickets.auth;
 
+import com.hitesh.tickets.audit.AuditService;
 import com.hitesh.tickets.auth.dto.AuthResponse;
 import com.hitesh.tickets.auth.dto.LoginRequest;
 import com.hitesh.tickets.auth.dto.RegisterRequest;
@@ -17,16 +18,19 @@ public class AuthService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final TokenIssuer tokenIssuer;
+	private final AuditService auditService;
 	private final Clock clock;
 
 	public AuthService(
 			UserRepository userRepository,
 			PasswordEncoder passwordEncoder,
 			TokenIssuer tokenIssuer,
+			AuditService auditService,
 			Clock clock) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.tokenIssuer = tokenIssuer;
+		this.auditService = auditService;
 		this.clock = clock;
 	}
 
@@ -46,11 +50,12 @@ public class AuthService {
 			Role.USER,
 			clock.instant());
 		User saved = userRepository.save(user);
+		auditService.record(saved.getId(), "USER_REGISTER", "USER", saved.getId(), "role=" + saved.getRole());
 		return new AuthResponse(tokenIssuer.issue(saved), saved.getName(), saved.getEmail(), saved.getRole());
 	}
 
 	/** Authenticates a user by normalized email and BCrypt password, returning a fresh JWT. */
-	@Transactional(readOnly = true)
+	@Transactional
 	public AuthResponse login(LoginRequest request) {
 		String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
 		// Use a uniform failure message for unknown email and wrong password to prevent email enumeration.
@@ -59,6 +64,7 @@ public class AuthService {
 		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
 			throw new UnauthorizedException("Invalid email or password");
 		}
+		auditService.record(user.getId(), "USER_LOGIN", "USER", user.getId(), "role=" + user.getRole());
 		return new AuthResponse(tokenIssuer.issue(user), user.getName(), user.getEmail(), user.getRole());
 	}
 

@@ -1,6 +1,8 @@
 package com.hitesh.tickets.common;
 
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 /** Translates domain and validation exceptions into the uniform ApiError JSON contract. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> handleUnauthorized(UnauthorizedException ex) {
@@ -65,7 +69,9 @@ public class GlobalExceptionHandler {
 	}
 
 	private ResponseEntity<ApiError> error(HttpStatus status, String message) {
-		return ResponseEntity.status(status).body(new ApiError(status.value(), message, RequestIdFilter.currentOrGenerate()));
+		String requestId = RequestIdFilter.currentOrGenerate();
+		log.warn("api_error status={} message={} requestId={}", status.value(), message, requestId);
+		return ResponseEntity.status(status).body(new ApiError(status.value(), message, requestId));
 	}
 
 }

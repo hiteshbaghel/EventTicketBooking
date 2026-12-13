@@ -1,5 +1,6 @@
 package com.hitesh.tickets.event;
 
+import com.hitesh.tickets.audit.AuditService;
 import com.hitesh.tickets.common.BadRequestException;
 import com.hitesh.tickets.common.ConflictException;
 import com.hitesh.tickets.common.NotFoundException;
@@ -18,10 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class EventService {
 
 	private final EventRepository eventRepository;
+	private final AuditService auditService;
 	private final Clock clock;
 
-	public EventService(EventRepository eventRepository, Clock clock) {
+	public EventService(EventRepository eventRepository, AuditService auditService, Clock clock) {
 		this.eventRepository = eventRepository;
+		this.auditService = auditService;
 		this.clock = clock;
 	}
 
@@ -66,7 +69,9 @@ public class EventService {
 			request.price(),
 			request.seatsAvailable(),
 			clock.instant());
-		return EventResponse.from(eventRepository.save(event));
+		Event saved = eventRepository.save(event);
+		auditService.record("EVENT_CREATE", "EVENT", saved.getId(), "eventCode=" + saved.getEventCode());
+		return EventResponse.from(saved);
 	}
 
 	@Transactional
@@ -86,6 +91,7 @@ public class EventService {
 			request.price(),
 			request.seatsAvailable(),
 			clock.instant());
+		auditService.record("EVENT_UPDATE", "EVENT", event.getId(), "eventCode=" + event.getEventCode());
 		return EventResponse.from(event);
 	}
 
@@ -94,6 +100,11 @@ public class EventService {
 		Event event = eventRepository.findByIdForUpdate(id)
 			.orElseThrow(() -> new NotFoundException("Event not found"));
 		event.addSeats(seats, clock.instant());
+		auditService.record(
+			"EVENT_ADD_SEATS",
+			"EVENT",
+			event.getId(),
+			"addedSeats=" + seats + ",seatsAvailable=" + event.getSeatsAvailable());
 		return EventResponse.from(event);
 	}
 
@@ -102,6 +113,7 @@ public class EventService {
 		Event event = eventRepository.findById(id)
 			.orElseThrow(() -> new NotFoundException("Event not found"));
 		eventRepository.delete(event);
+		auditService.record("EVENT_DELETE", "EVENT", id, "eventCode=" + event.getEventCode());
 	}
 
 	private String normalizeCode(String rawCode) {

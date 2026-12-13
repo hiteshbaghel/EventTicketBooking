@@ -1,5 +1,6 @@
 package com.hitesh.tickets.booking;
 
+import com.hitesh.tickets.audit.AuditService;
 import com.hitesh.tickets.auth.User;
 import com.hitesh.tickets.auth.UserRepository;
 import com.hitesh.tickets.booking.dto.BookingResponse;
@@ -21,16 +22,19 @@ public class BookingService {
 	private final BookingRepository bookingRepository;
 	private final EventRepository eventRepository;
 	private final UserRepository userRepository;
+	private final AuditService auditService;
 	private final Clock clock;
 
 	public BookingService(
 			BookingRepository bookingRepository,
 			EventRepository eventRepository,
 			UserRepository userRepository,
+			AuditService auditService,
 			Clock clock) {
 		this.bookingRepository = bookingRepository;
 		this.eventRepository = eventRepository;
 		this.userRepository = userRepository;
+		this.auditService = auditService;
 		this.clock = clock;
 	}
 
@@ -44,6 +48,12 @@ public class BookingService {
 		User user = userRepository.findById(userId)
 			.orElseThrow(() -> new UnauthorizedException("User not found"));
 		Booking saved = bookingRepository.save(Booking.confirm(user, event, tickets, now));
+		auditService.record(
+			userId,
+			"BOOKING_CREATE",
+			"BOOKING",
+			saved.getId(),
+			"eventId=" + event.getId() + ",tickets=" + tickets + ",totalPrice=" + saved.getTotalPrice());
 		return BookingResponse.from(saved);
 	}
 
@@ -67,6 +77,12 @@ public class BookingService {
 		Instant now = clock.instant();
 		booking.cancel(now);
 		event.addSeats(booking.getTickets(), now);
+		auditService.record(
+			userId,
+			"BOOKING_CANCEL",
+			"BOOKING",
+			booking.getId(),
+			"eventId=" + event.getId() + ",returnedSeats=" + booking.getTickets());
 		return BookingResponse.from(booking);
 	}
 
