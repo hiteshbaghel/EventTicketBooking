@@ -1,5 +1,7 @@
 package com.hitesh.tickets.event;
 
+import com.hitesh.tickets.common.BadRequestException;
+import com.hitesh.tickets.common.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -88,6 +90,21 @@ public class Event {
 		this.startsAt = startsAt;
 		this.price = price;
 		this.seatsAvailable = seatsAvailable;
+		this.updatedAt = now;
+	}
+
+	/** Reserves seats atomically after verifying event start time and remaining capacity. */
+	public void reserve(int tickets, Instant now) {
+		if (!startsAt.isAfter(now)) {
+			throw new ConflictException("Cannot book a past or started event");
+		}
+		if (tickets < 1) {
+			throw new BadRequestException("Tickets must be at least 1");
+		}
+		if (tickets > seatsAvailable) {
+			throw new ConflictException("Not enough seats available");
+		}
+		this.seatsAvailable -= tickets;
 		this.updatedAt = now;
 	}
 
