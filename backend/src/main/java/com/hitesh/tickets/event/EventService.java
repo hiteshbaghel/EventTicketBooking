@@ -1,0 +1,82 @@
+package com.hitesh.tickets.event;
+
+import com.hitesh.tickets.common.ConflictException;
+import com.hitesh.tickets.common.NotFoundException;
+import com.hitesh.tickets.event.dto.EventRequest;
+import com.hitesh.tickets.event.dto.EventResponse;
+import java.time.Clock;
+import java.util.List;
+import java.util.Locale;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Business rules for creating, listing, updating, and deleting events. */
+@Service
+public class EventService {
+
+	private final EventRepository eventRepository;
+	private final Clock clock;
+
+	public EventService(EventRepository eventRepository, Clock clock) {
+		this.eventRepository = eventRepository;
+		this.clock = clock;
+	}
+
+	@Transactional(readOnly = true)
+	public List<EventResponse> listUpcoming() {
+		return eventRepository.findAllByStartsAtAfterOrderByStartsAtAsc(clock.instant()).stream()
+			.map(EventResponse::from)
+			.toList();
+	}
+
+	@Transactional
+	public EventResponse create(EventRequest request) {
+		String code = normalizeCode(request.eventCode());
+		if (eventRepository.existsByEventCode(code)) {
+			throw new ConflictException("Event code already exists");
+		}
+		Event event = new Event(
+			code,
+			request.name().trim(),
+			request.venue().trim(),
+			request.category(),
+			request.startsAt(),
+			request.price(),
+			request.seatsAvailable(),
+			clock.instant());
+		return EventResponse.from(eventRepository.save(event));
+	}
+
+	@Transactional
+	public EventResponse update(Long id, EventRequest request) {
+		Event event = eventRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Event not found"));
+		String code = normalizeCode(request.eventCode());
+		if (eventRepository.existsByEventCodeAndIdNot(code, id)) {
+			throw new ConflictException("Event code already exists");
+		}
+		event.updateDetails(
+			code,
+			request.name().trim(),
+			request.venue().trim(),
+			request.category(),
+			request.startsAt(),
+			request.price(),
+			request.seatsAvailable(),
+			clock.instant());
+		return EventResponse.from(event);
+	}
+
+	@Transactional
+	public void delete(Long id) {
+		Event event = eventRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Event not found"));
+		eventRepository.delete(event);
+	}
+
+	private String normalizeCode(String rawCode) {
+		// Store uppercase so case-only duplicates are rejected consistently.
+		return rawCode.trim().toUpperCase(Locale.ROOT);
+	}
+
+}
