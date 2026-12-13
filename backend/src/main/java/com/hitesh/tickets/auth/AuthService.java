@@ -1,8 +1,10 @@
 package com.hitesh.tickets.auth;
 
 import com.hitesh.tickets.auth.dto.AuthResponse;
+import com.hitesh.tickets.auth.dto.LoginRequest;
 import com.hitesh.tickets.auth.dto.RegisterRequest;
 import com.hitesh.tickets.common.ConflictException;
+import com.hitesh.tickets.common.UnauthorizedException;
 import java.time.Clock;
 import java.util.Locale;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,6 +47,19 @@ public class AuthService {
 			clock.instant());
 		User saved = userRepository.save(user);
 		return new AuthResponse(tokenIssuer.issue(saved), saved.getName(), saved.getEmail(), saved.getRole());
+	}
+
+	/** Authenticates a user by normalized email and BCrypt password, returning a fresh JWT. */
+	@Transactional(readOnly = true)
+	public AuthResponse login(LoginRequest request) {
+		String normalizedEmail = request.email().trim().toLowerCase(Locale.ROOT);
+		// Use a uniform failure message for unknown email and wrong password to prevent email enumeration.
+		User user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+			.orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+			throw new UnauthorizedException("Invalid email or password");
+		}
+		return new AuthResponse(tokenIssuer.issue(user), user.getName(), user.getEmail(), user.getRole());
 	}
 
 }
