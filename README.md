@@ -17,7 +17,8 @@ Full-stack Event Ticket Booking System built with a strict **Test-Driven Develop
 7. [Deployment guide](docs/07-DEPLOYMENT.md)
 8. [Frontend API & design contract](docs/08-FRONTEND_API_AND_DESIGN.md)
 9. [Test report](docs/09-TEST_REPORT.md)
-10. [AI rules](CLAUDE.md)
+10. [Detailed project report](docs/10-PROJECT_REPORT.md)
+11. [AI rules](CLAUDE.md)
 
 ---
 
