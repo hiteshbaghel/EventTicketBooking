@@ -41,7 +41,7 @@ public class SecurityConfig {
 	public SecurityConfig(
 			JwtAuthenticationFilter jwtAuthenticationFilter,
 			ObjectMapper objectMapper,
-			@Value("${app.cors.allowed-origins:http://localhost:5173}") String allowedOriginsCsv) {
+			@Value("${app.cors.allowed-origins:http://localhost:5173,https://eventticketbooking.hiteshbaghel.in}") String allowedOriginsCsv) {
 		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
 		this.objectMapper = objectMapper;
 		this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
@@ -62,6 +62,7 @@ public class SecurityConfig {
 				.accessDeniedHandler((req, res, deniedEx) ->
 					writeError(res, HttpStatus.FORBIDDEN, "Access denied")))
 			.authorizeHttpRequests(auth -> auth
+				.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
 				.anyRequest().authenticated())
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
