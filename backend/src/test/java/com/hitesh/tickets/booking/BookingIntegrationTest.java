@@ -124,6 +124,16 @@ class BookingIntegrationTest extends AbstractIntegrationTest {
 				.header("Authorization", "Bearer " + userToken)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
+					{"tickets":1.5}
+					"""))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.status").value(400))
+			.andExpect(jsonPath("$.requestId").isNotEmpty());
+
+		mockMvc.perform(post("/api/events/" + upcoming.getId() + "/book")
+				.header("Authorization", "Bearer " + userToken)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
 					{"tickets":6}
 					"""))
 			.andExpect(status().isConflict())
