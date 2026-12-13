@@ -51,4 +51,34 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
 			.andExpect(jsonPath("$.requestId").isNotEmpty());
 	}
 
+	@Test
+	void loginReturnsTokenOnValidCredentialsAnd401OnFailure() throws Exception {
+		mockMvc.perform(post("/api/auth/register")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"name":"Carol","email":"carol@example.com","password":"password123"}
+					"""))
+			.andExpect(status().isCreated());
+
+		mockMvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"email":"CAROL@example.com","password":"password123"}
+					"""))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.token").isNotEmpty())
+			.andExpect(jsonPath("$.email").value("carol@example.com"))
+			.andExpect(jsonPath("$.role").value("USER"));
+
+		mockMvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+					{"email":"carol@example.com","password":"wrong-password"}
+					"""))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.status").value(401))
+			.andExpect(jsonPath("$.message").isNotEmpty())
+			.andExpect(jsonPath("$.requestId").isNotEmpty());
+	}
+
 }
