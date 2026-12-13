@@ -1,0 +1,101 @@
+Next: Ready to start M5 Seats and cancel (Red) when you confirm.
+
+Added SeatsAndCancelIntegrationTest.java for M5 (Red) and launched .\mvnw.cmd test to observe the expected test failures. Waiting for the test run to complete.
+
+M5 Red phase is complete, verified against PostgreSQL via Testcontainers, committed, and pushed.
+
+What was added
+
+  
+SeatsAndCancelIntegrationTest.java covering:
+  
+  
+
+  
+POST /api/events/{id}/add-seats: 401 unauthenticated, 403 non-admin, 404 missing event, 400 invalid seat counts (0, -5, {}), and 200 admin seat addition.
+
+  
+GET /api/bookings/me: 401 unauthenticated and 200 returning only the caller's bookings.
+
+  
+POST /api/bookings/{id}/cancel: 401 unauthenticated, 404 missing booking, 403 non-owner (including non-owner admin), 200 owner cancel returning seats, 409 double cancel, and 409 cancel after event start.
+
+  
+
+  
+Observed Red run
+
+  
+Tests run: 18, Failures: 4, Errors: 0, Skipped: 0 (the 4 new M5 integration tests failed with 404 / missing ApiError payload; all 14 existing tests passed).
+
+  
+Key design decision
+
+Integration tests exercise the full HTTP -> Security -> Controller -> Service -> PostgreSQL path via MockMvc and Testcontainers, and simulate a started event by updating starts_at in SQL after booking because M4 forbids booking past events directly. This verifies real database constraints, role enforcement, and exact ApiError status codes before any implementation code is written.
+
+
+  
+Run command: Set-Location d:\ETB\ETB\backend; .\mvnw.cmd test
+
+  
+Commit: 2c06523 (test: add failing integration tests for M5 seats and cancel rules) pushed to main
+
+  
+Next step: Confirm the Red failures above, and I will implement the M5 Green phase (add-seats, GET /api/bookings/me, and POST /api/bookings/{id}/cancel).
+
+  
+push the code with commit message red
+
+The M5 Red test (SeatsAndCancelIntegrationTest.java) is already committed and pushed to origin/main:
+
+
+  
+Branch status: ## main...origin/main (up to date)
+
+  
+Latest commit: 2c06523 (test: add failing integration tests for M5 seats and cancel rules)
+
+  
+Untracked local files: prompts/Session-1-Gemini M0-M3.txt, prompts/Session-2-Gemini-M4.txt
+
+  
+
+If you'd like me to proceed with the M5 Green implementation now, please confirm (or let me know if you want 2c06523 amended to include red in the subject and force-pushed, or if prompts/ should be committed too).
+
+Implement Green 
+
+Implemented the M5 Green changes (AddSeatsRequest, Event.addSeats, EventService.addSeats, EventController.addSeats, Booking.cancel, BookingRepository queries, BookingService.listForUser/cancel, and BookingController endpoints) and launched .\mvnw.cmd test to verify Green. Waiting for the test run to complete.
+
+M5 Seats and cancel is complete, verified against PostgreSQL via Testcontainers, and pushed to main.
+
+Green Phase (48cdd80)
+
+  
+Add seats: Added AddSeatsRequest.java, Event.addSeats in Event.java, EventService.addSeats in EventService.java (using findByIdForUpdate), and POST /api/events/{id}/add-seats (@PreAuthorize("hasRole('ADMIN')")) in EventController.java.
+
+  
+My bookings: Added BookingRepository.findAllByUserIdWithEvent (JOIN FETCH b.event) in BookingRepository.java, BookingService.listForUser in BookingService.java, and GET /api/bookings/me in BookingController.java.
+
+  
+Cancel booking: Added Booking.cancel in Booking.java, BookingRepository.findByIdForUpdate (PESSIMISTIC_WRITE), BookingService.cancel (404 missing, 403 AccessDeniedException for non-owners, 409 via Booking.cancel if already cancelled or started, returning seats via Event.addSeats), and POST /api/bookings/{id}/cancel in BookingController.java.
+
+  
+Observed Green run
+
+  
+Set-Location d:\ETB\ETB\backend; .\mvnw.cmd test: Tests run: 18, Failures: 0, Errors: 0, Skipped: 0 (BUILD SUCCESS).
+
+  
+Key design decision
+
+BookingService.cancel acquires a PESSIMISTIC_WRITE lock on the Booking row before checking status/ownership and then locks the Event row, so concurrent cancellations serialize and cannot return seats twice. Ownership checks run before domain cancellation (Booking.cancel), keeping HTTP authorization separate from invariant state transitions.
+
+
+  
+Run command: Set-Location d:\ETB\ETB\backend; .\mvnw.cmd test
+
+  
+Commit: 48cdd80 (feat: implement M5 add-seats, my-bookings, and booking cancel) pushed to main
+
+  
+Next step: Ready to start M6 Logs (Red) when you confirm.

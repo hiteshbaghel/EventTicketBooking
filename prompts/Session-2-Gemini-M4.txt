@@ -1,0 +1,59 @@
+Start M4 Execution 
+
+Added BookingIntegrationTest.java for M4 (Red) and launched .\mvnw.cmd test to observe the expected test failures. Waiting for the test run to complete.
+
+Committed and pushed the M4 Red test (e4ccc1e), implemented Event.reserve, EventRepository.findByIdForUpdate (PESSIMISTIC_WRITE), Booking, BookingStatus, BookingRepository, BookRequest, BookingResponse, BookingService, and BookingController, and launched .\mvnw.cmd test to verify Green. Waiting for the test run to complete.
+
+M4 Booking is complete, verified against PostgreSQL via Testcontainers, and pushed to main following the Red → Green TDD workflow.
+
+Red Phase (e4ccc1e)
+
+  
+Added BookingIntegrationTest.java covering:
+  
+  
+
+  
+401 on unauthenticated POST /api/events/{id}/book and 404 for a missing event
+
+  
+400 on bad ticket counts (0, -2, missing tickets) and 409 on tickets > seatsAvailable or past events without modifying seatsAvailable
+
+  
+201 booking creation with totalPrice snapshotted at booking time (unaffected by later event price updates) and seat decrement
+
+  
+6 concurrent booking requests against 3 available seats (3 succeed with 201, 3 fail with 409, 0 seats remaining, 3 total tickets booked)
+
+  
+
+  
+Observed Red run: Tests run: 14, Failures: 4, Errors: 0, Skipped: 0.
+
+  
+Committed & pushed: e4ccc1e (test: add failing integration tests for M4 booking rules).
+
+  
+Green Phase (52dd7a7)
+
+  
+Event.java: Added reserve(int tickets, Instant now) enforcing future start time (ConflictException), tickets >= 1 (BadRequestException), and sufficient seatsAvailable (ConflictException).
+
+  
+EventRepository.java: Added findByIdForUpdate(Long id) with @Lock(LockModeType.PESSIMISTIC_WRITE).
+
+  
+BookingStatus.java, Booking.java, BookingRepository.java: Mapped the bookings table (CONFIRMED/CANCELLED) and Booking.confirm(...) to snapshot totalPrice at booking time.
+
+  
+BookRequest.java, BookingResponse.java, BookingService.java, BookingController.java: Implemented transactional POST /api/events/{id}/book using @AuthenticationPrincipal AuthenticatedUser.
+
+  
+Observed Green run (Set-Location d:\ETB\ETB\backend; .\mvnw.cmd test): Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 (BUILD SUCCESS).
+
+  
+Committed & pushed: 52dd7a7 (feat: implement M4 ticket booking with pessimistic event locking).
+
+  
+
+Next: Ready to start M5 Seats and cancel (Red) when you confirm.
