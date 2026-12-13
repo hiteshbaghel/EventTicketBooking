@@ -35,12 +35,18 @@ class HealthAndCorsIntegrationTest extends AbstractIntegrationTest {
 			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
 
 		mockMvc.perform(options("/api/auth/login")
-				.header(HttpHeaders.ORIGIN, "https://eventticketbooking.hiteshbaghel.in")
+				.header(HttpHeaders.ORIGIN, "https://event-ticket-booking-etb.vercel.app")
 				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
 			.andExpect(status().isOk())
 			.andExpect(header().string(
 				HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
-				"https://eventticketbooking.hiteshbaghel.in"));
+				"https://event-ticket-booking-etb.vercel.app"));
+
+		mockMvc.perform(options("/api/auth/login")
+				.header(HttpHeaders.ORIGIN, "https://eventticketbooking.hiteshbaghel.in")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+			.andExpect(status().isForbidden())
+			.andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
 
 		mockMvc.perform(options("/api/auth/login")
 				.header(HttpHeaders.ORIGIN, "https://untrusted.example.com")
