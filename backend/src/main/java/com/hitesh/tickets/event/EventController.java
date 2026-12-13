@@ -2,7 +2,10 @@ package com.hitesh.tickets.event;
 
 import com.hitesh.tickets.event.dto.EventRequest;
 import com.hitesh.tickets.event.dto.EventResponse;
+import com.hitesh.tickets.event.dto.EventSearchFilter;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Exposes event listing for logged-in users and event management for admins. */
@@ -30,6 +34,19 @@ public class EventController {
 	@GetMapping
 	public ResponseEntity<List<EventResponse>> list() {
 		return ResponseEntity.ok(eventService.listUpcoming());
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<List<EventResponse>> search(
+			@RequestParam(required = false) String name,
+			@RequestParam(required = false) String venue,
+			@RequestParam(required = false) EventCategory category,
+			@RequestParam(required = false) Instant from,
+			@RequestParam(required = false) Instant to,
+			@RequestParam(required = false) BigDecimal minPrice,
+			@RequestParam(required = false) BigDecimal maxPrice) {
+		return ResponseEntity.ok(eventService.search(
+			new EventSearchFilter(name, venue, category, from, to, minPrice, maxPrice)));
 	}
 
 	@PostMapping

@@ -1,12 +1,15 @@
 package com.hitesh.tickets.event;
 
+import com.hitesh.tickets.common.BadRequestException;
 import com.hitesh.tickets.common.ConflictException;
 import com.hitesh.tickets.common.NotFoundException;
 import com.hitesh.tickets.event.dto.EventRequest;
 import com.hitesh.tickets.event.dto.EventResponse;
+import com.hitesh.tickets.event.dto.EventSearchFilter;
 import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +28,25 @@ public class EventService {
 	@Transactional(readOnly = true)
 	public List<EventResponse> listUpcoming() {
 		return eventRepository.findAllByStartsAtAfterOrderByStartsAtAsc(clock.instant()).stream()
+			.map(EventResponse::from)
+			.toList();
+	}
+
+	/** Searches upcoming events using composable JPA Specifications after range validation. */
+	@Transactional(readOnly = true)
+	public List<EventResponse> search(EventSearchFilter filter) {
+		if (filter.from() != null && filter.to() != null && filter.from().isAfter(filter.to())) {
+			throw new BadRequestException("'from' must not be after 'to'");
+		}
+		if (filter.minPrice() != null
+				&& filter.maxPrice() != null
+				&& filter.minPrice().compareTo(filter.maxPrice()) > 0) {
+			throw new BadRequestException("'minPrice' must not exceed 'maxPrice'");
+		}
+		return eventRepository.findAll(
+				EventSpecifications.from(filter, clock.instant()),
+				Sort.by(Sort.Direction.ASC, "startsAt"))
+			.stream()
 			.map(EventResponse::from)
 			.toList();
 	}

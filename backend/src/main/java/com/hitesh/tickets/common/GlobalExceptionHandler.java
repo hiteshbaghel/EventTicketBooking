@@ -9,6 +9,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Translates domain and validation exceptions into the uniform ApiError JSON contract. */
 @RestControllerAdvice
@@ -38,6 +39,16 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex) {
 		// Safety net for race conditions hitting DB unique/check constraints without leaking SQL.
 		return error(HttpStatus.CONFLICT, "Request conflicts with existing data");
+	}
+
+	@ExceptionHandler(BadRequestException.class)
+	public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex) {
+		return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+		return error(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'");
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
