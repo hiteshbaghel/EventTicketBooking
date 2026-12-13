@@ -9,6 +9,8 @@ import com.hitesh.tickets.event.Event;
 import com.hitesh.tickets.event.EventRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,29 @@ public class BookingService {
 			.orElseThrow(() -> new UnauthorizedException("User not found"));
 		Booking saved = bookingRepository.save(Booking.confirm(user, event, tickets, now));
 		return BookingResponse.from(saved);
+	}
+
+	@Transactional(readOnly = true)
+	public List<BookingResponse> listForUser(Long userId) {
+		return bookingRepository.findAllByUserIdWithEvent(userId).stream()
+			.map(BookingResponse::from)
+			.toList();
+	}
+
+	/** Cancels an owner's booking before event start and returns seats under pessimistic locks. */
+	@Transactional
+	public BookingResponse cancel(Long bookingId, Long userId) {
+		Booking booking = bookingRepository.findByIdForUpdate(bookingId)
+			.orElseThrow(() -> new NotFoundException("Booking not found"));
+		if (!booking.getUser().getId().equals(userId)) {
+			throw new AccessDeniedException("Access denied");
+		}
+		Event event = eventRepository.findByIdForUpdate(booking.getEvent().getId())
+			.orElseThrow(() -> new NotFoundException("Event not found"));
+		Instant now = clock.instant();
+		booking.cancel(now);
+		event.addSeats(booking.getTickets(), now);
+		return BookingResponse.from(booking);
 	}
 
 }

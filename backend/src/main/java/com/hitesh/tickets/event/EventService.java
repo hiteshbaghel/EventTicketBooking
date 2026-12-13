@@ -90,6 +90,14 @@ public class EventService {
 	}
 
 	@Transactional
+	public EventResponse addSeats(Long id, int seats) {
+		Event event = eventRepository.findByIdForUpdate(id)
+			.orElseThrow(() -> new NotFoundException("Event not found"));
+		event.addSeats(seats, clock.instant());
+		return EventResponse.from(event);
+	}
+
+	@Transactional
 	public void delete(Long id) {
 		Event event = eventRepository.findById(id)
 			.orElseThrow(() -> new NotFoundException("Event not found"));

@@ -108,6 +108,15 @@ public class Event {
 		this.updatedAt = now;
 	}
 
+	/** Increases available seats for admin additions or booking cancellations. */
+	public void addSeats(int seats, Instant now) {
+		if (seats < 1) {
+			throw new BadRequestException("Seats must be at least 1");
+		}
+		this.seatsAvailable += seats;
+		this.updatedAt = now;
+	}
+
 	public Long getId() {
 		return id;
 	}

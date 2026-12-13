@@ -1,5 +1,6 @@
 package com.hitesh.tickets.event;
 
+import com.hitesh.tickets.event.dto.AddSeatsRequest;
 import com.hitesh.tickets.event.dto.EventRequest;
 import com.hitesh.tickets.event.dto.EventResponse;
 import com.hitesh.tickets.event.dto.EventSearchFilter;
@@ -60,6 +61,13 @@ public class EventController {
 	public ResponseEntity<EventResponse> update(
 			@PathVariable Long id, @Valid @RequestBody EventRequest request) {
 		return ResponseEntity.ok(eventService.update(id, request));
+	}
+
+	@PostMapping("/{id}/add-seats")
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<EventResponse> addSeats(
+			@PathVariable Long id, @Valid @RequestBody AddSeatsRequest request) {
+		return ResponseEntity.ok(eventService.addSeats(id, request.seats()));
 	}
 
 	@DeleteMapping("/{id}")

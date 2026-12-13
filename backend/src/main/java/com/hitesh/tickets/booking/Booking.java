@@ -1,6 +1,7 @@
 package com.hitesh.tickets.booking;
 
 import com.hitesh.tickets.auth.User;
+import com.hitesh.tickets.common.ConflictException;
 import com.hitesh.tickets.event.Event;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -74,6 +75,18 @@ public class Booking {
 			.multiply(BigDecimal.valueOf(tickets))
 			.setScale(2, RoundingMode.HALF_UP);
 		return new Booking(user, event, tickets, snapshotTotal, BookingStatus.CONFIRMED, bookedAt);
+	}
+
+	/** Cancels a confirmed booking before the event starts; rejects duplicate cancellations. */
+	public void cancel(Instant now) {
+		if (this.status == BookingStatus.CANCELLED) {
+			throw new ConflictException("Booking is already cancelled");
+		}
+		if (!this.event.getStartsAt().isAfter(now)) {
+			throw new ConflictException("Cannot cancel a booking after the event has started");
+		}
+		this.status = BookingStatus.CANCELLED;
+		this.cancelledAt = now;
 	}
 
 	public Long getId() {
