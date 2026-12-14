@@ -62,7 +62,7 @@
 
 ### 8. `HealthAndCorsIntegrationTest`
 - `healthEndpointIsPublicAndReturnsUp` (`0.023s`) — Verifies public `GET /api/health` returns `200 {"status":"UP"}`.
-- `corsAllowsLocalAndProductionFrontendOriginsOnly` (`0.051s`) — Verifies CORS preflight allows `http://localhost:5173` and `https://event-ticket-booking-etb.vercel.app`, and rejects untrusted origins with `403`.
+- `corsAllowsProductionFrontendOriginOnly` (`0.051s`) — Verifies CORS preflight allows `https://event-ticket-booking-etb.vercel.app`, and rejects untrusted origins with `403`.
 
 ---
 

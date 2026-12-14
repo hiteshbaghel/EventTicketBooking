@@ -81,7 +81,7 @@ cd backend
 ```
 
 ### 4. Run the backend API locally
-Export the variables from `.env` and start Spring Boot (listens on `http://localhost:8080`, CORS allows `http://localhost:5173` and `https://event-ticket-booking-etb.vercel.app`):
+Export the variables from `.env` and start Spring Boot (listens on `http://localhost:8080`, CORS allows `https://event-ticket-booking-etb.vercel.app`):
 ```bash
 cd backend
 ./mvnw spring-boot:run

@@ -17,7 +17,7 @@ Set these in Render → Service → **Environment** (never commit real passwords
 - `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
 - `FLYWAY_ENABLED`: `false` *(default in `backend/Dockerfile` for production so Spring Boot connects directly to AWS RDS without running Flyway migrations on startup; apply `V1__core.sql` manually on a brand-new DB)*
 - `JWT_SECRET`: 32+ byte signing secret
-- `ALLOWED_ORIGINS`: `http://localhost:5173,https://event-ticket-booking-etb.vercel.app`
+- `ALLOWED_ORIGINS`: `https://event-ticket-booking-etb.vercel.app`
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: initial admin credentials
 
 ## CI/CD (GitHub Actions)
@@ -25,4 +25,4 @@ Set these in Render → Service → **Environment** (never commit real passwords
 - Frontend: on push, run tests and build; on main, deploy to Vercel.
 
 ## CORS
-Allow only `http://localhost:5173` and `https://event-ticket-booking-etb.vercel.app`.
+Allow only `https://event-ticket-booking-etb.vercel.app`.

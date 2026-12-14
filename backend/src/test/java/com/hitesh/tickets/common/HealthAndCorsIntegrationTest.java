@@ -27,13 +27,7 @@ class HealthAndCorsIntegrationTest extends AbstractIntegrationTest {
 	}
 
 	@Test
-	void corsAllowsLocalAndProductionFrontendOriginsOnly() throws Exception {
-		mockMvc.perform(options("/api/auth/login")
-				.header(HttpHeaders.ORIGIN, "http://localhost:5173")
-				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
-			.andExpect(status().isOk())
-			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5173"));
-
+	void corsAllowsProductionFrontendOriginOnly() throws Exception {
 		mockMvc.perform(options("/api/auth/login")
 				.header(HttpHeaders.ORIGIN, "https://event-ticket-booking-etb.vercel.app")
 				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
