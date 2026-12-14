@@ -30,7 +30,7 @@ Vercel (React + Tailwind SPA) ──[HTTPS + CORS + JWT]──► Render (Spring
 ## 3. Approach & Design Decisions
 
 ### Test-Driven Development (Red → Green → Refactor)
-Each backend module was built test-first against a real PostgreSQL container via Testcontainers and `MockMvc`, rather than mocking repositories or using an in-memory database like H2. For every feature and bugfix, a failing integration test (`test:` commit) was verified before writing the implementation (`feat:` / `fix:` commit), resulting in 23 passing integration tests across 8 test classes.
+Each backend module was built test-first against a real PostgreSQL container via Testcontainers and `MockMvc`, rather than mocking repositories or using an in-memory database like H2. For every feature and bugfix, a failing integration test (`test:` commit) was verified before writing the implementation (`feat:` / `fix:` commit), resulting in 26 passing integration tests across 9 test classes.
 
 ### Architecture & SOLID Structure
 The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `common`) using a strict `Controller → Service → Repository` flow:
@@ -54,16 +54,13 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 ## 4. Current Status & Remaining Parts
 
 ### Completed
-- **M0–M6 Backend:** Auth & RBAC, Event CRUD, multi-filter Search, concurrent Booking with price snapshotting, Add Seats, My Bookings, Owner-Only Cancellation, Structured Logs, and Audit Trail.
-- **Verification:** 23 / 23 automated integration tests pass (`0` failures, `0` errors, `0` skipped); live end-to-end checks passed against PostgreSQL for all 5 business rules.
-- **Deployment:** Backend Docker image live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com), [backend repo](https://github.com/hiteshbaghel/EventTicketBooking)), managed PostgreSQL database running on AWS RDS over mandatory TLS/SSL (`sslmode=require`), and frontend live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/), [frontend repo](https://github.com/hiteshbaghel/EventTicketBookingFrontend)).
-- **UI Screenshots:** 13 end-to-end UI screenshots captured from the live application and stored in [`Screenshot/`](../Screenshot/).
+- **M0–M6 Backend:** Auth & RBAC, Event CRUD, multi-filter Search, concurrent Booking with price snapshotting, Add Seats, My Bookings, Owner-Only Cancellation, Structured Logs, Audit Trail, and Keep-Alive `/api/ping`.
+- **M7 Frontend & Cloud Deployment:** React + Tailwind SPA ([hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)) live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)), Spring Boot Docker API ([hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking)) live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)), and managed PostgreSQL on AWS RDS over mandatory TLS/SSL (`sslmode=require`).
+- **M8 Verification & CI/CD:** 26 / 26 automated integration tests pass (`0` failures, `0` errors, `0` skipped) against PostgreSQL via Testcontainers, backed by GitHub Actions CI and continuous deployments on Vercel and Render.
+- **M9 Documentation & UI Screenshots:** Architecture/API docs, test report, AI prompt logs (`prompts/`), and 13 live UI screenshots stored in [`Screenshot/`](../Screenshot/).
 
 ### Remaining Parts
-- **Frontend Repository Separation (M7):** The React + Tailwind frontend lives in its own dedicated repository ([hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)) and deploys independently on Vercel rather than inside this backend repository.
-- **Expanded CI/CD (M8):** GitHub Actions currently runs backend tests (`./mvnw test`); frontend CI checks and automated deploy triggers are not part of the workflow file yet.
-- **Submission Assets (M9):** UI screenshots are complete in [`Screenshot/`](../Screenshot/); JaCoCo coverage plugin configuration is not present in `pom.xml` yet.
-- **Mock Payment Module (M10 — Post-Core Stretch):** The planned `V2__payments.sql` migration (`payments` table), `PaymentGateway` interface and mock implementation, separate-transaction failure audit logging (`REQUIRES_NEW`), and payment refund handling on booking cancellation have not been implemented yet.
+- **M10 — Payment Integration (Post-Core Stretch):** The only remaining item is the payment integration module (`V2__payments.sql` `payments` table, `PaymentGateway` interface and payment flow, separate-transaction failure audit logging with `REQUIRES_NEW`, and refund handling on booking cancellation).
 
 ---
 
