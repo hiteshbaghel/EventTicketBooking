@@ -4,7 +4,9 @@
 
 This project is the backend API and deployment setup for an Event Ticket Booking System. Users can register and log in with JWT authentication, browse and filter upcoming events, book tickets with real-time seat checks, and cancel their own bookings before an event starts. Admins can create, update, delete events, and add seats.
 
-All core backend modules (M0–M6), integration tests, and cloud deployment wiring are complete and running in production across Render (backend), AWS RDS PostgreSQL (database), and Vercel (frontend).
+All core backend modules (M0–M6), integration tests, and cloud deployment wiring are complete and running in production across Render (backend), AWS RDS PostgreSQL (database), and Vercel (frontend):
+- **Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
+- **Live Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
 
 ---
 
@@ -39,7 +41,7 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 - **Whole-Number Ticket Counts:** Jackson float-to-integer coercion is disabled (`accept-float-as-int=false`) so decimal payloads such as `1.5` return `400 Bad Request` instead of being truncated.
 - **Case-Insensitive Uniqueness:** User emails use a lowercase unique index (`ux_users_email`), and `eventCode` values are normalized to uppercase before uniqueness checks.
 - **Error Handling & Observability:** `GlobalExceptionHandler` and `SecurityConfig` return a consistent `{ status, message, requestId }` payload on all errors. `RequestIdFilter` propagates `X-Request-Id` into MDC and logs request metadata without headers or bodies, while `AuditService` writes audit records inside the active transaction so failed or rolled-back operations do not leave stray audit rows.
-- **Production Runtime:** The Docker image runs as a non-root user with container-aware JVM memory limits, exposes a public `/api/health` endpoint for platform health checks, disables Flyway in the production container (`FLYWAY_ENABLED=false`) to connect directly to the existing AWS RDS schema, and restricts CORS to the local dev origin and the deployed Vercel frontend.
+- **Production Runtime:** The Docker image runs as a non-root user with container-aware JVM memory limits, exposes public `/api/health` and `/api/ping` endpoints (with a 10-minute keep-alive self-ping scheduler), disables Flyway in the production container (`FLYWAY_ENABLED=false`) to connect directly to the existing AWS RDS schema, and restricts CORS to the deployed Vercel frontend (`https://event-ticket-booking-etb.vercel.app`).
 
 ---
 
@@ -48,7 +50,7 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 ### Completed
 - **M0–M6 Backend:** Auth & RBAC, Event CRUD, multi-filter Search, concurrent Booking with price snapshotting, Add Seats, My Bookings, Owner-Only Cancellation, Structured Logs, and Audit Trail.
 - **Verification:** 23 / 23 automated integration tests pass (`0` failures, `0` errors, `0` skipped); live end-to-end checks passed against PostgreSQL for all 5 business rules.
-- **Deployment:** Backend Docker image deployed on Render, database running on AWS RDS PostgreSQL over TLS, and frontend live on Vercel.
+- **Deployment:** Backend Docker image live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)), database running on AWS RDS PostgreSQL over TLS, and frontend live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)).
 
 ### Remaining Parts
 - **Frontend Source & Tests in This Repository (M7):** The React + Tailwind frontend is built and deployed separately on Vercel, so its source files and Vitest/React Testing Library suite are not stored in this repository.

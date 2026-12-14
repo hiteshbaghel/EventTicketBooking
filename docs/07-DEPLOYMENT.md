@@ -6,9 +6,9 @@
 | Backend | Render (Docker) | `backend/Dockerfile` (`rootDir: backend`), health check `/api/health`, `-XX:MaxRAMPercentage=75.0` |
 | Database | AWS RDS PostgreSQL | TLS (`?sslmode=require`), restricted security group, `Publicly accessible: Yes` if accessed from Render/outside VPC |
 
-## Own domain
-- UI: `https://event-ticket-booking-etb.vercel.app`
-- API: Render Web Service URL (or custom API domain)
+## Live URLs
+- **Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
+- **Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
 
 ## Environment variables (Render Web Service)
 Set these in Render → Service → **Environment** (never commit real passwords or secrets to git):

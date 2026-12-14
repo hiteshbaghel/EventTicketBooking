@@ -6,8 +6,10 @@ This document is the complete reference for building the standalone **React + Vi
 
 ## 1. Base Setup & Conventions
 
+- **Live Frontend URL:** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
+- **Live Backend Base URL:** `https://eventticketbooking-4.onrender.com`
 - **Local Backend Base URL:** `http://localhost:8080`
-- **Frontend Env Variable:** `VITE_API_BASE_URL` (default `http://localhost:8080`; no trailing slash)
+- **Frontend Env Variable:** `VITE_API_BASE_URL` (set to `https://eventticketbooking-4.onrender.com` in production, or `http://localhost:8080` locally; no trailing slash)
 - **Allowed Origin (CORS):** Backend allows `ALLOWED_ORIGINS` (default `https://event-ticket-booking-etb.vercel.app`).
   - Allowed CORS methods: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`
   - Allowed CORS headers: `Authorization`, `Content-Type`, `X-Request-Id`

@@ -3,7 +3,8 @@
 Full-stack Event Ticket Booking System built with a strict **Test-Driven Development (Red → Green → Refactor)** workflow: user registration & JWT authentication, upcoming event dashboard and multi-filter search, concurrency-safe ticket booking & cancellation, admin event/seat management, structured request logging, and persistent database audit trails.
 
 **Backend Stack:** Java 21, Spring Boot 4.2, Spring Security (Stateless JWT), Spring Data JPA / Hibernate, Flyway, PostgreSQL, JUnit 5, MockMvc, Testcontainers  
-**Frontend Deployment (Vercel):** [https://event-ticket-booking-etb.vercel.app](https://event-ticket-booking-etb.vercel.app) *(React + Tailwind SPA)*
+**Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) *(React + Tailwind SPA)*  
+**Live Backend (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
 
 ---
 
