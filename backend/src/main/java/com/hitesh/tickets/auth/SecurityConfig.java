@@ -62,7 +62,7 @@ public class SecurityConfig {
 				.accessDeniedHandler((req, res, deniedEx) ->
 					writeError(res, HttpStatus.FORBIDDEN, "Access denied")))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/health", "/api/ping").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
 				.anyRequest().authenticated())
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

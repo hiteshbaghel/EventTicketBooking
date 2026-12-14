@@ -7,7 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.hitesh.tickets.AbstractIntegrationTest;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -49,6 +53,33 @@ class KeepAliveIntegrationTest extends AbstractIntegrationTest {
 				assertThat(task).isInstanceOfAny(FixedDelayTask.class, FixedRateTask.class);
 				assertThat(((IntervalTask) task).getIntervalDuration().toMillis()).isEqualTo(tenMinutesMs);
 			});
+	}
+
+	@Test
+	void keepAliveSchedulerSendsGetPingToConfiguredUrl() throws Exception {
+		AtomicInteger hits = new AtomicInteger();
+		HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+		server.createContext("/api/ping", exchange -> {
+			if ("GET".equals(exchange.getRequestMethod())) {
+				hits.incrementAndGet();
+			}
+			byte[] body = "{\"status\":\"ALIVE\"}".getBytes();
+			exchange.sendResponseHeaders(200, body.length);
+			exchange.getResponseBody().write(body);
+			exchange.close();
+		});
+		server.start();
+		try {
+			int port = server.getAddress().getPort();
+			KeepAliveScheduler scheduler = new KeepAliveScheduler("http://127.0.0.1:" + port + "/");
+			scheduler.pingSelf();
+			assertThat(hits.get()).isEqualTo(1);
+
+			KeepAliveScheduler disabled = new KeepAliveScheduler(HttpClient.newHttpClient(), "");
+			disabled.pingSelf();
+		} finally {
+			server.stop(0);
+		}
 	}
 
 }
