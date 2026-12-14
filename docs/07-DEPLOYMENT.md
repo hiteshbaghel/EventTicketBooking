@@ -12,8 +12,8 @@
 
 ## Environment variables (Render Web Service)
 Set these in Render → Service → **Environment** (never commit real passwords or secrets to git):
-- `DB_URL`: `jdbc:postgresql://database-2.cojyue66q7wr.us-east-1.rds.amazonaws.com:5432/postgres?sslmode=require`
-- `DB_USER`: `postgres`
+- `DB_URL`: `jdbc:postgresql://<RDS_ENDPOINT>:5432/<DB_NAME>?sslmode=require`
+- `DB_USER`: `<RDS_MASTER_USERNAME>`
 - `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
 - `FLYWAY_ENABLED`: `false` *(default in `backend/Dockerfile` for production so Spring Boot connects directly to AWS RDS without running Flyway migrations on startup; apply `V1__core.sql` manually on a brand-new DB)*
 - `JWT_SECRET`: 32+ byte signing secret
