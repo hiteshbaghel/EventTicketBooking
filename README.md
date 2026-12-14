@@ -111,7 +111,32 @@ cd backend
 ---
 
 ## Screenshots
-*Screenshots of the deployed UI (`https://event-ticket-booking-etb.vercel.app`) can be placed under `docs/screenshots/` and embedded here.*
+
+All UI screenshots below are captured from the live frontend deployment ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)) and stored in [`Screenshot/`](Screenshot/).
+
+### Landing, Discovery & Footer
+| Landing Page | Home Page |
+| :---: | :---: |
+| ![Landing Page](Screenshot/Landing_Page.png) | ![Home Page](Screenshot/Home_Page.png) |
+
+| Events Page | Events Display | Footer |
+| :---: | :---: | :---: |
+| ![Events Page](Screenshot/Events_page.png) | ![Events Display](Screenshot/Events_Display.png) | ![Footer](Screenshot/Footer.png) |
+
+### Authentication
+| Create Account | Sign In |
+| :---: | :---: |
+| ![Create Account](Screenshot/Create_Account.png) | ![Sign In](Screenshot/Sign_In.png) |
+
+### Ticket Booking & My Bookings
+| Booking Event Tickets | Booking Confirmation | My Bookings |
+| :---: | :---: | :---: |
+| ![Booking Event Tickets](Screenshot/Booking_Event_Tickets.png) | ![Event Ticket Booking Confirmation](Screenshot/Event_Ticket_Booking_Confirmation.png) | ![My Bookings](Screenshot/My_Bookings.png) |
+
+### Admin Management
+| Admin Home Page | Admin Console | Create & Update Events |
+| :---: | :---: | :---: |
+| ![Admin Home Page](Screenshot/Admin_Home_Page.png) | ![Admin Console](Screenshot/Admin_Console.png) | ![Create And Update Events By Admin](Screenshot/Create_And_Update_Events_By_Admin.png) |
 
 ---
 

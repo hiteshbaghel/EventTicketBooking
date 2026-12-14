@@ -57,9 +57,28 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 - **M0–M6 Backend:** Auth & RBAC, Event CRUD, multi-filter Search, concurrent Booking with price snapshotting, Add Seats, My Bookings, Owner-Only Cancellation, Structured Logs, and Audit Trail.
 - **Verification:** 23 / 23 automated integration tests pass (`0` failures, `0` errors, `0` skipped); live end-to-end checks passed against PostgreSQL for all 5 business rules.
 - **Deployment:** Backend Docker image live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com), [backend repo](https://github.com/hiteshbaghel/EventTicketBooking)), managed PostgreSQL database running on AWS RDS over mandatory TLS/SSL (`sslmode=require`), and frontend live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/), [frontend repo](https://github.com/hiteshbaghel/EventTicketBookingFrontend)).
+- **UI Screenshots:** 13 end-to-end UI screenshots captured from the live application and stored in [`Screenshot/`](../Screenshot/).
 
 ### Remaining Parts
 - **Frontend Repository Separation (M7):** The React + Tailwind frontend lives in its own dedicated repository ([hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)) and deploys independently on Vercel rather than inside this backend repository.
 - **Expanded CI/CD (M8):** GitHub Actions currently runs backend tests (`./mvnw test`); frontend CI checks and automated deploy triggers are not part of the workflow file yet.
-- **Submission Assets (M9):** UI screenshots are not yet added to the repository, and JaCoCo coverage plugin configuration is not present in `pom.xml`.
+- **Submission Assets (M9):** UI screenshots are complete in [`Screenshot/`](../Screenshot/); JaCoCo coverage plugin configuration is not present in `pom.xml` yet.
 - **Mock Payment Module (M10 — Post-Core Stretch):** The planned `V2__payments.sql` migration (`payments` table), `PaymentGateway` interface and mock implementation, separate-transaction failure audit logging (`REQUIRES_NEW`), and payment refund handling on booking cancellation have not been implemented yet.
+
+---
+
+## 5. Application Screenshots ([`Screenshot/`](../Screenshot/))
+
+| Landing Page | Home Page | Events Display |
+| :---: | :---: | :---: |
+| ![Landing Page](../Screenshot/Landing_Page.png) | ![Home Page](../Screenshot/Home_Page.png) | ![Events Display](../Screenshot/Events_Display.png) |
+
+| Sign In | Booking Event Tickets | Booking Confirmation |
+| :---: | :---: | :---: |
+| ![Sign In](../Screenshot/Sign_In.png) | ![Booking Event Tickets](../Screenshot/Booking_Event_Tickets.png) | ![Event Ticket Booking Confirmation](../Screenshot/Event_Ticket_Booking_Confirmation.png) |
+
+| My Bookings | Admin Console | Create & Update Events |
+| :---: | :---: | :---: |
+| ![My Bookings](../Screenshot/My_Bookings.png) | ![Admin Console](../Screenshot/Admin_Console.png) | ![Create And Update Events By Admin](../Screenshot/Create_And_Update_Events_By_Admin.png) |
+
+All 13 screenshots (`Landing_Page.png`, `Home_Page.png`, `Events_page.png`, `Events_Display.png`, `Footer.png`, `Create_Account.png`, `Sign_In.png`, `Booking_Event_Tickets.png`, `Event_Ticket_Booking_Confirmation.png`, `My_Bookings.png`, `Admin_Home_Page.png`, `Admin_Console.png`, `Create_And_Update_Events_By_Admin.png`) are available in [`Screenshot/`](../Screenshot/) and embedded in full in [`README.md`](../README.md#screenshots).
