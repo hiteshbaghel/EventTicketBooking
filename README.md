@@ -110,33 +110,40 @@ cd backend
 
 ---
 
-## Screenshots
+## Application Screenshots
 
-All UI screenshots below are captured from the live frontend deployment ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)) and stored in [`Screenshot/`](Screenshot/).
+All screenshots of the live frontend deployment ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)) are stored in [`Screenshot/`](./Screenshot):
 
-### Landing, Discovery & Footer
-| Landing Page | Home Page |
-| :---: | :---: |
-| ![Landing Page](Screenshot/Landing_Page.png) | ![Home Page](Screenshot/Home_Page.png) |
+### Landing, Authentication & Footer
+| Landing Page (`/`) | Home Auth Portal (`/`) |
+| --- | --- |
+| ![Landing Page](./Screenshot/Landing_Page.png) | ![Home Page](./Screenshot/Home_Page.png) |
 
-| Events Page | Events Display | Footer |
-| :---: | :---: | :---: |
-| ![Events Page](Screenshot/Events_page.png) | ![Events Display](Screenshot/Events_Display.png) | ![Footer](Screenshot/Footer.png) |
+| Sign In (`/login`) | Create Account (`/register`) |
+| --- | --- |
+| ![Sign In](./Screenshot/Sign_In.png) | ![Create Account](./Screenshot/Create_Account.png) |
 
-### Authentication
-| Create Account | Sign In |
-| :---: | :---: |
-| ![Create Account](Screenshot/Create_Account.png) | ![Sign In](Screenshot/Sign_In.png) |
+| Footer |
+| --- |
+| ![Footer](./Screenshot/Footer.png) |
 
-### Ticket Booking & My Bookings
-| Booking Event Tickets | Booking Confirmation | My Bookings |
-| :---: | :---: | :---: |
-| ![Booking Event Tickets](Screenshot/Booking_Event_Tickets.png) | ![Event Ticket Booking Confirmation](Screenshot/Event_Ticket_Booking_Confirmation.png) | ![My Bookings](Screenshot/My_Bookings.png) |
+### Events, Booking & My Bookings
+| Events Dashboard (`/events`) | Events Cards & Display |
+| --- | --- |
+| ![Events Page](./Screenshot/Events_page.png) | ![Events Display](./Screenshot/Events_Display.png) |
 
-### Admin Management
-| Admin Home Page | Admin Console | Create & Update Events |
-| :---: | :---: | :---: |
-| ![Admin Home Page](Screenshot/Admin_Home_Page.png) | ![Admin Console](Screenshot/Admin_Console.png) | ![Create And Update Events By Admin](Screenshot/Create_And_Update_Events_By_Admin.png) |
+| Book Event Tickets Modal | Booking Confirmation |
+| --- | --- |
+| ![Booking Event Tickets](./Screenshot/Booking_Event_Tickets.png) | ![Booking Confirmation](./Screenshot/Event_Ticket_Booking_Confirmation.png) |
+
+| My Bookings (`/bookings`) |
+| --- |
+| ![My Bookings](./Screenshot/My_Bookings.png) |
+
+### Admin Console
+| Admin Home View | Admin Console (`/admin`) | Create & Update Events |
+| --- | --- | --- |
+| ![Admin Home Page](./Screenshot/Admin_Home_Page.png) | ![Admin Console](./Screenshot/Admin_Console.png) | ![Create and Update Events](./Screenshot/Create_And_Update_Events_By_Admin.png) |
 
 ---
 
