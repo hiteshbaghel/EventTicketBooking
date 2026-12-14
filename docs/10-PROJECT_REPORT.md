@@ -4,20 +4,26 @@
 
 This project is the backend API and deployment setup for an Event Ticket Booking System. Users can register and log in with JWT authentication, browse and filter upcoming events, book tickets with real-time seat checks, and cancel their own bookings before an event starts. Admins can create, update, delete events, and add seats.
 
-All core backend modules (M0–M6), integration tests, and cloud deployment wiring are complete and running in production across Render (backend), AWS RDS PostgreSQL (database), and Vercel (frontend):
-- **Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
-- **Live Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
+All core backend modules (M0–M6), integration tests, and cloud deployment wiring are complete and running in production across a 3-tier cloud stack (**Vercel + Render + AWS RDS PostgreSQL**):
+- **Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) — Source: [hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)
+- **Live Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com) — Source: [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking)
+- **Database (AWS RDS PostgreSQL):** Managed cloud PostgreSQL instance connected securely over encrypted TLS/SSL (`sslmode=require`)
 
 ---
 
-## 2. Tech Stack
+## 2. Tech Stack & Cloud Architecture
 
-- **Language & Framework:** Java 21, Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `spring-boot-starter-validation`)
-- **Authentication:** Stateless JWT (`jjwt` 0.12.6) with `BCryptPasswordEncoder` and role-based access control (`USER`, `ADMIN`)
-- **Database & Migrations:** PostgreSQL (Testcontainers 16-alpine for tests, AWS RDS PostgreSQL in production), Flyway (`V1__core.sql`) for local/test schema setup, Hibernate (`ddl-auto=validate`) for strict schema validation
+- **Frontend (Vercel):** React, Vite, and Tailwind CSS SPA consuming the REST API over HTTPS — maintained in [hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)
+- **Backend (Render Docker):** Java 21, Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa`, `spring-boot-starter-security`, `spring-boot-starter-validation`) — maintained in [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking)
+- **Authentication & API Security:** Stateless JWT (`jjwt` 0.12.6) with `BCryptPasswordEncoder`, role-based access control (`USER`, `ADMIN`), and strict CORS locked to `https://event-ticket-booking-etb.vercel.app`
+- **Database & Migrations (AWS RDS PostgreSQL):** Managed PostgreSQL on AWS RDS in production (with Testcontainers `postgres:16-alpine` for tests), Flyway (`V1__core.sql`) for schema definition, HikariCP connection pooling, and Hibernate (`ddl-auto=validate`) for strict schema validation
 - **Testing:** JUnit 5, AssertJ, Spring `MockMvc`, Testcontainers PostgreSQL, and Spring Boot `OutputCaptureExtension`
 - **Logging & Audit:** SLF4J with MDC request correlation (`X-Request-Id`), structured request/error logs, and a PostgreSQL `audit_logs` table
-- **Containerization & Hosting:** Multi-stage Alpine Docker build (`eclipse-temurin:21-jdk-alpine` / `21-jre-alpine`) on Render, managed PostgreSQL on AWS RDS over TLS, React + Tailwind frontend hosted on Vercel, and GitHub Actions CI for automated backend tests
+- **Containerization & End-to-End Cloud Security:** Multi-stage Alpine Docker build (`eclipse-temurin:21-jdk-alpine` / `21-jre-alpine`) on Render connected to Vercel over HTTPS and to AWS RDS PostgreSQL over mandatory TLS/SSL encryption (`?sslmode=require`), backed by GitHub Actions CI
+
+```text
+Vercel (React + Tailwind SPA) ──[HTTPS + CORS + JWT]──► Render (Spring Boot Docker API) ──[JDBC + TLS/SSL (?sslmode=require)]──► AWS RDS (PostgreSQL)
+```
 
 ---
 
@@ -41,7 +47,7 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 - **Whole-Number Ticket Counts:** Jackson float-to-integer coercion is disabled (`accept-float-as-int=false`) so decimal payloads such as `1.5` return `400 Bad Request` instead of being truncated.
 - **Case-Insensitive Uniqueness:** User emails use a lowercase unique index (`ux_users_email`), and `eventCode` values are normalized to uppercase before uniqueness checks.
 - **Error Handling & Observability:** `GlobalExceptionHandler` and `SecurityConfig` return a consistent `{ status, message, requestId }` payload on all errors. `RequestIdFilter` propagates `X-Request-Id` into MDC and logs request metadata without headers or bodies, while `AuditService` writes audit records inside the active transaction so failed or rolled-back operations do not leave stray audit rows.
-- **Production Runtime:** The Docker image runs as a non-root user with container-aware JVM memory limits, exposes public `/api/health` and `/api/ping` endpoints (with a 10-minute keep-alive self-ping scheduler), disables Flyway in the production container (`FLYWAY_ENABLED=false`) to connect directly to the existing AWS RDS schema, and restricts CORS to the deployed Vercel frontend (`https://event-ticket-booking-etb.vercel.app`).
+- **Production Runtime & Secure Cloud Sharing:** The Docker image runs as a non-root user with container-aware JVM memory limits, exposes public `/api/health` and `/api/ping` endpoints (with a 10-minute keep-alive self-ping scheduler), disables Flyway in the production container (`FLYWAY_ENABLED=false`) to connect directly to the existing AWS RDS schema, encrypts all database traffic over the internet via AWS RDS TLS/SSL (`?sslmode=require`), and restricts CORS exclusively to the Vercel frontend (`https://event-ticket-booking-etb.vercel.app`).
 
 ---
 
@@ -50,10 +56,10 @@ The codebase is organized by feature (`auth`, `event`, `booking`, `audit`, `comm
 ### Completed
 - **M0–M6 Backend:** Auth & RBAC, Event CRUD, multi-filter Search, concurrent Booking with price snapshotting, Add Seats, My Bookings, Owner-Only Cancellation, Structured Logs, and Audit Trail.
 - **Verification:** 23 / 23 automated integration tests pass (`0` failures, `0` errors, `0` skipped); live end-to-end checks passed against PostgreSQL for all 5 business rules.
-- **Deployment:** Backend Docker image live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)), database running on AWS RDS PostgreSQL over TLS, and frontend live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)).
+- **Deployment:** Backend Docker image live on Render ([https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com), [backend repo](https://github.com/hiteshbaghel/EventTicketBooking)), managed PostgreSQL database running on AWS RDS over mandatory TLS/SSL (`sslmode=require`), and frontend live on Vercel ([ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/), [frontend repo](https://github.com/hiteshbaghel/EventTicketBookingFrontend)).
 
 ### Remaining Parts
-- **Frontend Source & Tests in This Repository (M7):** The React + Tailwind frontend is built and deployed separately on Vercel, so its source files and Vitest/React Testing Library suite are not stored in this repository.
+- **Frontend Repository Separation (M7):** The React + Tailwind frontend lives in its own dedicated repository ([hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)) and deploys independently on Vercel rather than inside this backend repository.
 - **Expanded CI/CD (M8):** GitHub Actions currently runs backend tests (`./mvnw test`); frontend CI checks and automated deploy triggers are not part of the workflow file yet.
 - **Submission Assets (M9):** UI screenshots are not yet added to the repository, and JaCoCo coverage plugin configuration is not present in `pom.xml`.
 - **Mock Payment Module (M10 — Post-Core Stretch):** The planned `V2__payments.sql` migration (`payments` table), `PaymentGateway` interface and mock implementation, separate-transaction failure audit logging (`REQUIRES_NEW`), and payment refund handling on booking cancellation have not been implemented yet.

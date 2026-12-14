@@ -1,14 +1,18 @@
 # Deployment
 
-| Part | Service | Notes |
-| --- | --- | --- |
-| Frontend | Vercel | `VITE_API_BASE_URL`; rewrite all routes to index.html |
-| Backend | Render (Docker) | `backend/Dockerfile` (`rootDir: backend`), health check `/api/health`, `-XX:MaxRAMPercentage=75.0` |
-| Database | AWS RDS PostgreSQL | TLS (`?sslmode=require`), restricted security group, `Publicly accessible: Yes` if accessed from Render/outside VPC |
+| Part | Service | Repository | Notes |
+| --- | --- | --- | --- |
+| Frontend | Vercel | [hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend) | `VITE_API_BASE_URL`; rewrite all routes to `index.html` |
+| Backend | Render (Docker) | [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking) | `backend/Dockerfile` (`rootDir: backend`), health check `/api/health`, keep-alive `/api/ping`, `-XX:MaxRAMPercentage=75.0` |
+| Database | AWS RDS PostgreSQL | — | Mandatory TLS/SSL (`?sslmode=require`), restricted security group, `Publicly accessible: Yes` for Render connectivity |
 
-## Live URLs
-- **Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
-- **Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
+## Live URLs & Repositories
+- **Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) ([Frontend Repo](https://github.com/hiteshbaghel/EventTicketBookingFrontend))
+- **Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com) ([Backend Repo](https://github.com/hiteshbaghel/EventTicketBooking))
+
+## Secure Cloud Connectivity
+- **Vercel ↔ Render:** HTTPS transport with strict CORS (`https://event-ticket-booking-etb.vercel.app` only) and stateless JWT authentication.
+- **Render ↔ AWS RDS PostgreSQL:** Encrypted data in transit over the public internet using JDBC PostgreSQL TLS/SSL (`?sslmode=require`) and AWS RDS security group rules.
 
 ## Environment variables (Render Web Service)
 Set these in Render → Service → **Environment** (never commit real passwords or secrets to git):

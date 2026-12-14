@@ -6,6 +6,8 @@ This document is the complete reference for building the standalone **React + Vi
 
 ## 1. Base Setup & Conventions
 
+- **Frontend Repository:** [hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend)
+- **Backend Repository:** [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking)
 - **Live Frontend URL:** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
 - **Live Backend Base URL:** `https://eventticketbooking-4.onrender.com`
 - **Local Backend Base URL:** `http://localhost:8080`

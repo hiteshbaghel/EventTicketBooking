@@ -1,10 +1,26 @@
 # Event Ticket Booking System
 
-Full-stack Event Ticket Booking System built with a strict **Test-Driven Development (Red → Green → Refactor)** workflow: user registration & JWT authentication, upcoming event dashboard and multi-filter search, concurrency-safe ticket booking & cancellation, admin event/seat management, structured request logging, and persistent database audit trails.
+Full-stack Event Ticket Booking System built with a strict **Test-Driven Development (Red → Green → Refactor)** workflow and deployed across a decoupled 3-tier cloud architecture (**Vercel + Render + AWS RDS PostgreSQL**) with end-to-end encrypted communication.
 
-**Backend Stack:** Java 21, Spring Boot 4.2, Spring Security (Stateless JWT), Spring Data JPA / Hibernate, Flyway, PostgreSQL, JUnit 5, MockMvc, Testcontainers  
-**Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) *(React + Tailwind SPA)*  
-**Live Backend (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
+## Live Deployments & Source Repositories
+
+| Layer | Platform | Live URL | Source Code | Stack |
+| --- | --- | --- | --- | --- |
+| **Frontend** | **Vercel** | [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) | [hiteshbaghel/EventTicketBookingFrontend](https://github.com/hiteshbaghel/EventTicketBookingFrontend) | React, Vite, Tailwind CSS |
+| **Backend API** | **Render (Docker)** | [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com) | [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking) | Java 21, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA |
+| **Database** | **AWS RDS** | Managed PostgreSQL (TLS/SSL `sslmode=require`) | Flyway `V1__core.sql` + JPA Entities | PostgreSQL 16+, HikariCP, Hibernate Validation |
+
+## Cloud Architecture & Secure Connectivity
+
+```text
+  [ React + Tailwind SPA ]        HTTPS + Strict CORS + JWT         [ Spring Boot 4.2 API ]         JDBC over TLS/SSL         [ AWS RDS PostgreSQL ]
+     Hosted on Vercel        ──────────────────────────────────►     Render Docker Container    ──────────────────────────►    Managed Cloud DB
+  (event-ticket-booking-etb)                                        (eventticketbooking-4)         (?sslmode=require)
+```
+
+- **Frontend → Backend (Vercel to Render):** All API calls travel over HTTPS with a strict CORS allowlist locked to `https://event-ticket-booking-etb.vercel.app`, stateless HMAC-SHA JWT (`Authorization: Bearer <token>`), and `X-Request-Id` request tracing.
+- **Backend → Database (Render to AWS RDS PostgreSQL):** Spring Boot runs inside a non-root multi-stage Alpine Docker container on Render and communicates with AWS RDS PostgreSQL over the internet exclusively via **mandatory TLS/SSL encryption (`?sslmode=require`)**, backed by HikariCP pooling and Hibernate schema validation (`ddl-auto=validate`).
+- **Concurrency & Data Integrity:** Seat reservations, seat additions, and cancellations execute inside `@Transactional` boundaries with `PESSIMISTIC_WRITE` row locks (`SELECT ... FOR UPDATE`), `BigDecimal` pricing, and UTC `Instant` timestamps.
 
 ---
 

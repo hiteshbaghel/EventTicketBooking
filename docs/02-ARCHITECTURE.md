@@ -1,11 +1,14 @@
 # Architecture
 
-    React + Tailwind (Vercel)
-            | HTTPS, JSON, JWT
-    Spring Boot API (Render or Heroku)
-      Security filter -> Controller -> Service -> Repository
-            | JPA / Hibernate, TLS
-    PostgreSQL (AWS RDS)
+    React + Tailwind (Vercel) — hiteshbaghel/EventTicketBookingFrontend
+            | HTTPS, Strict CORS, JSON, Stateless JWT
+    Spring Boot 4.2 API (Render Docker) — hiteshbaghel/EventTicketBooking
+      RequestIdFilter -> JwtAuthenticationFilter -> Controller -> Service -> Repository
+            | JPA / Hibernate, HikariCP, Encrypted TLS/SSL (?sslmode=require)
+    PostgreSQL (AWS RDS Managed Database)
+
+- **Live Frontend (Vercel):** [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/)
+- **Live Backend API (Render):** [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com)
 
 ## Folders (package by feature)
     backend/src/main/java/com/hitesh/tickets/
