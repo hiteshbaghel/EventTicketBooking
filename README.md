@@ -10,6 +10,11 @@ Full-stack Event Ticket Booking System built with a strict **Test-Driven Develop
 | **Backend API** | **Render (Docker)** | [https://eventticketbooking-4.onrender.com](https://eventticketbooking-4.onrender.com) | [hiteshbaghel/EventTicketBooking](https://github.com/hiteshbaghel/EventTicketBooking) | Java 21, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA |
 | **Database** | **AWS RDS** | Managed PostgreSQL (TLS/SSL `sslmode=require`) | Flyway `V1__core.sql` + JPA Entities | PostgreSQL 16+, HikariCP, Hibernate Validation |
 
+> **Admin Credentials (For Admin Dashboard Verification):**
+> - **Email:** `hiteshbaghel03@gmail.com`
+> - **Password:** `Hitesh123`
+> - Sign in at [ETB — Event Ticket Booking System](https://event-ticket-booking-etb.vercel.app/) to access the **Admin Console (`/admin`)** and manage events/seats, or register a standard user account to test event booking and cancellation.
+
 ## Cloud Architecture & Secure Connectivity
 
 ```text
