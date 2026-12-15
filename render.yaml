@@ -8,7 +8,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: FLYWAY_ENABLED
-        value: "false"
+        value: "true"
       - key: DB_URL
         sync: false
       - key: DB_USER

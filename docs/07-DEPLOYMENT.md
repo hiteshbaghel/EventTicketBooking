@@ -19,7 +19,7 @@ Set these in Render → Service → **Environment** (never commit real passwords
 - `DB_URL`: `jdbc:postgresql://<RDS_ENDPOINT>:5432/<DB_NAME>?sslmode=require`
 - `DB_USER`: `<RDS_MASTER_USERNAME>`
 - `DB_PASSWORD`: `<RDS_MASTER_PASSWORD>`
-- `FLYWAY_ENABLED`: `false` *(default in `backend/Dockerfile` for production so Spring Boot connects directly to AWS RDS without running Flyway migrations on startup; apply `V1__core.sql` manually on a brand-new DB)*
+- `FLYWAY_ENABLED`: `true` *(configured directly in `application.properties` with `spring.flyway.baseline-on-migrate=true` so fresh AWS RDS instances automatically run `V1__core.sql` while pre-populated schemas baseline safely)*
 - `JWT_SECRET`: 32+ byte signing secret
 - `ALLOWED_ORIGINS`: `https://event-ticket-booking-etb.vercel.app`
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: initial admin credentials

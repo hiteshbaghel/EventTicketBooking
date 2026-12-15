@@ -20,5 +20,4 @@ USER app
 EXPOSE 8080
 
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+UseSerialGC"
-ENV FLYWAY_ENABLED=false
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
